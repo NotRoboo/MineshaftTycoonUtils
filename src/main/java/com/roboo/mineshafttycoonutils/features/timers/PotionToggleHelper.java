@@ -43,12 +43,14 @@ public class PotionToggleHelper {
         BUFF_ITEMS.put("t3", BuffTracker.Buff.T3_POTION);
         BUFF_ITEMS.put("t2", BuffTracker.Buff.T2_POTION);
         BUFF_ITEMS.put("t1", BuffTracker.Buff.T1_POTION);
-        BUFF_ITEMS.put("ironvine", BuffTracker.Buff.IRONVINE);
-        BUFF_ITEMS.put("redroot", BuffTracker.Buff.REDROOT);
-        BUFF_ITEMS.put("aurora", BuffTracker.Buff.AURORA_FRUIT);
-        BUFF_ITEMS.put("squash", BuffTracker.Buff.SQUASH);
-        BUFF_ITEMS.put("dustgrain", BuffTracker.Buff.DUSTGRAIN);
         BUFF_ITEMS.put("sunflower", BuffTracker.Buff.SUNFLOWER);
+        BUFF_ITEMS.put("ancient", BuffTracker.Buff.ANCIENT_SEED);
+        BUFF_ITEMS.put("melon", BuffTracker.Buff.MELON_SEED);
+        BUFF_ITEMS.put("grapes", BuffTracker.Buff.GRAPES);
+        BUFF_ITEMS.put("shulk", BuffTracker.Buff.SHULK_SPORE);
+        BUFF_ITEMS.put("tomato", BuffTracker.Buff.TOMATO);
+        BUFF_ITEMS.put("hologourd", BuffTracker.Buff.HOLOGOURD_SEED);
+        BUFF_ITEMS.put("cassava", BuffTracker.Buff.CASSAVA_ROOT);
         BUFF_ITEMS.put("fishing", BuffTracker.Buff.FISHING_BUFF);
     }
 
@@ -103,6 +105,16 @@ public class PotionToggleHelper {
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
     }
 
+    private static BuffTracker.Buff findBuff(String key) {
+        BuffTracker.Buff buff = BUFF_ITEMS.get(key);
+        if (buff != null) return buff;
+
+        for (BuffTracker.Buff candidate : BuffTracker.Buff.values()) {
+            if (candidate.itemName.equalsIgnoreCase(key)) return candidate;
+        }
+        return null;
+    }
+
     private static boolean isBuffMenu(Screen screen) {
         if (!(screen instanceof AbstractContainerScreen<?>)) return false;
         return CONTAINER_TITLE.equalsIgnoreCase(screen.getTitle().getString().trim());
@@ -110,9 +122,9 @@ public class PotionToggleHelper {
 
     private static void runPotsOff(String target) {
         boolean enabled = ConfigManager.config.general.potsoffCommand;
-        String key = target == null ? null : target.toLowerCase(Locale.ROOT).trim();
+        String key = target == null ? null : target.replace("\"", "").toLowerCase(Locale.ROOT).trim();
 
-        BuffTracker.Buff buff = (enabled && key != null) ? BUFF_ITEMS.get(key) : null;
+        BuffTracker.Buff buff = (enabled && key != null) ? findBuff(key) : null;
 
         reset();
 

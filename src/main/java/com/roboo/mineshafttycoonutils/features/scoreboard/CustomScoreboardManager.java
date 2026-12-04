@@ -29,7 +29,10 @@ public class CustomScoreboardManager {
     private static final Minecraft mc = Minecraft.getInstance();
 
     private static final Pattern DATE_PATTERN = Pattern.compile("^\\d{2}/\\d{2}/\\d{2}\\b");
-    private static final String TITLE_TEXT = "§4§lMINESHAFT §c§lTYCOON";
+    private static final String TITLE_RED = "§4§lMINESHAFT §c§lTYCOON";
+    private static final String TITLE_OG = "§6§lMINESHAFT §d§lTYCOON";
+    private static final String TITLE_WORDS = "MINESHAFT TYCOON";
+    private static final char[] CHRISTMAS_GRADIENT = {'4', 'c', 'f', 'a', '2'};
 
     private static final String FORGE_CONTAINER_TITLE = "Galactic Forge";
     private static final String MAGMA_UPGRADE_ITEM = "Upgrade Magma Storage";
@@ -203,7 +206,7 @@ public class CustomScoreboardManager {
     public static List<String> formatDisplayLines() {
         ScoreboardCategory cfg = ConfigManager.config.scoreboard;
         List<String> result = new ArrayList<>(cfg.lineOrder.size() + 1);
-        result.add(TITLE_TEXT);
+        result.add(titleText());
 
         for (ScoreboardCategory.Line line : cfg.lineOrder) {
             if (line == null) continue;
@@ -222,6 +225,97 @@ public class CustomScoreboardManager {
         }
 
         return result;
+    }
+
+    public static String titleText() {
+        ScoreboardCategory.TitleStyle style = ConfigManager.config.scoreboard.titleStyle;
+        if (style == null) return TITLE_RED;
+
+        return switch (style) {
+            case OG -> TITLE_OG;
+            case CHRISTMAS -> christmasTitle();
+            default -> TITLE_RED;
+        };
+    }
+
+    private static String christmasTitle() {
+        int letters = 0;
+        for (int i = 0; i < TITLE_WORDS.length(); i++) {
+            if (TITLE_WORDS.charAt(i) != ' ') letters++;
+        }
+
+        StringBuilder builder = new StringBuilder();
+        int index = 0;
+        for (int i = 0; i < TITLE_WORDS.length(); i++) {
+            char c = TITLE_WORDS.charAt(i);
+            if (c == ' ') {
+                builder.append(' ');
+                continue;
+            }
+
+            int step = Math.round(index * (CHRISTMAS_GRADIENT.length - 1) / (float) Math.max(1, letters - 1));
+            builder.append('§').append(CHRISTMAS_GRADIENT[step]).append("§l").append(c);
+            index++;
+        }
+
+        return builder.toString();
+    }
+
+    public static boolean isOrdersBoard(List<String> rawFormattedLines) {
+        for (String raw : rawFormattedLines) {
+            if (raw == null) continue;
+            String stripped = ChatFormatting.stripFormatting(raw).trim().toLowerCase(Locale.ROOT);
+            if (stripped.contains("orders »")) return true;
+        }
+        return false;
+    }
+
+    public static List<String> formatOrdersLines(List<String> rawFormattedLines) {
+        String byItv = null;
+        String day = null;
+        String money = null;
+        String orders = null;
+        String time = null;
+        String playtime = null;
+
+        for (String raw : rawFormattedLines) {
+            if (raw == null) continue;
+            String stripped = ChatFormatting.stripFormatting(raw).trim();
+            if (stripped.isEmpty()) continue;
+            String lower = stripped.toLowerCase(Locale.ROOT);
+
+            if (lower.contains("itv")) {
+                byItv = raw;
+            } else if (lower.contains("day »")) {
+                day = ordersValue(stripped);
+            } else if (lower.contains("money »")) {
+                money = ordersValue(stripped);
+            } else if (lower.contains("orders »")) {
+                orders = ordersValue(stripped);
+            } else if (lower.contains("⌚")) {
+                playtime = raw;
+            } else if (lower.contains("time »")) {
+                time = ordersValue(stripped);
+            }
+        }
+
+        List<String> result = new ArrayList<>(9);
+        result.add(titleText());
+        if (byItv != null) result.add(byItv);
+        result.add("");
+        if (day != null) result.add("§b◆ §fDay §7» §b" + day);
+        if (money != null) result.add("§a◆ §fMoney §7» §a" + money);
+        if (orders != null) result.add("§e◆ §fOrders §7» §e" + orders);
+        if (time != null) result.add("§d◆ §fTime §7» §d" + time);
+        result.add("");
+        if (playtime != null) result.add(playtime);
+
+        return result;
+    }
+
+    private static String ordersValue(String stripped) {
+        int index = stripped.indexOf('»');
+        return index < 0 ? stripped : stripped.substring(index + 1).trim();
     }
 
     private static ScoreboardCategory.Line matchScoreboardLine(String stripped) {

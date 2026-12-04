@@ -169,12 +169,14 @@ public class TimersHud {
     private static String renderEntry(TimersCategory.Entry entry, TimersCategory cfg) {
         return switch (entry) {
             case POTION -> renderPotion(cfg);
-            case IRONVINE -> renderBuff("Ironvine: ", BuffTracker.Buff.IRONVINE, cfg);
-            case REDROOT -> renderBuff("Redroot: ", BuffTracker.Buff.REDROOT, cfg);
-            case AURORA_FRUIT -> renderBuff("Aurora Fruit: ", BuffTracker.Buff.AURORA_FRUIT, cfg);
-            case SQUASH -> renderBuff("Squash: ", BuffTracker.Buff.SQUASH, cfg);
-            case DUSTGRAIN -> renderBuff("Dustgrain: ", BuffTracker.Buff.DUSTGRAIN, cfg);
             case SUNFLOWER -> renderBuff("Sunflower: ", BuffTracker.Buff.SUNFLOWER, cfg);
+            case ANCIENT_SEED -> renderBuff("Ancient Seed: ", BuffTracker.Buff.ANCIENT_SEED, cfg);
+            case MELON_SEED -> renderBuff("Melon Seed: ", BuffTracker.Buff.MELON_SEED, cfg);
+            case GRAPES -> renderBuff("Grapes: ", BuffTracker.Buff.GRAPES, cfg);
+            case SHULK_SPORE -> renderBuff("Shulk Spore: ", BuffTracker.Buff.SHULK_SPORE, cfg);
+            case TOMATO -> renderBuff("Tomato: ", BuffTracker.Buff.TOMATO, cfg);
+            case HOLOGOURD_SEED -> renderBuff("Hologourd Seed: ", BuffTracker.Buff.HOLOGOURD_SEED, cfg);
+            case CASSAVA_ROOT -> renderBuff("Cassava Root: ", BuffTracker.Buff.CASSAVA_ROOT, cfg);
             case FISHING_BUFF -> renderBuff("Fishing Buff: ", BuffTracker.Buff.FISHING_BUFF, cfg);
             case PETAD -> renderPetad(cfg);
             case EVENT -> renderEvent(cfg);
@@ -205,6 +207,16 @@ public class TimersHud {
 
     private static List<String> renderGreenhouseLines() {
         List<String> lines = new ArrayList<>();
+        if (ConfigManager.config.timers.greenhouseSingleLine) {
+            StringBuilder builder = new StringBuilder();
+            for (GreenhouseTracker.Plot plot : GreenhouseTracker.Plot.values()) {
+                if (!builder.isEmpty()) builder.append(' ');
+                builder.append("§7P").append(plot.number).append(": ").append(GreenhouseTracker.describeCompact(plot));
+            }
+            lines.add(builder.toString());
+            return lines;
+        }
+
         for (GreenhouseTracker.Plot plot : GreenhouseTracker.Plot.values()) {
             String text = GreenhouseTracker.describe(plot);
             if (text != null) lines.add("§7Plot " + plot.number + ": " + text);

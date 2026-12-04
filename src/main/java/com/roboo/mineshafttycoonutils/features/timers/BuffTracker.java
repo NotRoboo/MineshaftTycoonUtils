@@ -32,12 +32,14 @@ public class BuffTracker {
         T3_POTION("T3 Fortune Potion"),
         T2_POTION("T2 Fortune Potion"),
         T1_POTION("T1 Fortune Potion"),
-        IRONVINE("Ironvine"),
-        REDROOT("Redroot"),
-        AURORA_FRUIT("Aurora Fruit"),
-        SQUASH("Andromeda Squash"),
-        DUSTGRAIN("Dustgrain"),
         SUNFLOWER("Sunflower Seed"),
+        ANCIENT_SEED("Ancient Seed"),
+        MELON_SEED("Melon Seed"),
+        GRAPES("Grapes"),
+        SHULK_SPORE("Shulk Spore"),
+        TOMATO("Tomato"),
+        HOLOGOURD_SEED("Hologourd Seed"),
+        CASSAVA_ROOT("Cassava Root"),
         FISHING_BUFF("Active Fishing Buff");
 
         final String itemName;
@@ -183,12 +185,14 @@ public class BuffTracker {
 
     static Buff fromPotdurName(String name) {
         return switch (name.trim().toLowerCase(Locale.ROOT)) {
-            case "ironvine" -> Buff.IRONVINE;
-            case "redroot" -> Buff.REDROOT;
-            case "aurora fruit" -> Buff.AURORA_FRUIT;
-            case "andromeda squash", "squash" -> Buff.SQUASH;
-            case "dustgrain" -> Buff.DUSTGRAIN;
             case "sunflower seed", "sunflower seeds", "sunflower" -> Buff.SUNFLOWER;
+            case "ancient seed", "ancient seeds", "ancient" -> Buff.ANCIENT_SEED;
+            case "melon seed", "melon seeds", "melon" -> Buff.MELON_SEED;
+            case "grapes", "grape" -> Buff.GRAPES;
+            case "shulk spore", "shulk spores", "shulk" -> Buff.SHULK_SPORE;
+            case "tomato", "tomatoes" -> Buff.TOMATO;
+            case "hologourd seed", "hologourd seeds", "hologourd" -> Buff.HOLOGOURD_SEED;
+            case "cassava root", "cassava roots", "cassava" -> Buff.CASSAVA_ROOT;
             default -> null;
         };
     }

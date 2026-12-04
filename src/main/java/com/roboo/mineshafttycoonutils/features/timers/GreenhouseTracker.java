@@ -21,7 +21,8 @@ public class GreenhouseTracker {
     public enum Plot {
         PLOT_1(1),
         PLOT_2(2),
-        PLOT_3(3);
+        PLOT_3(3),
+        PLOT_4(4);
 
         public final int number;
 
@@ -39,6 +40,8 @@ public class GreenhouseTracker {
 
     private static final Map<Plot, State> states = new EnumMap<>(Plot.class);
     private static final Map<Plot, Double> percents = new EnumMap<>(Plot.class);
+    private static final Map<Plot, Double> lastScheduledPercents = new EnumMap<>(Plot.class);
+    private static final Map<Plot, Boolean> stalled = new EnumMap<>(Plot.class);
 
     static {
         for (Plot plot : Plot.values()) states.put(plot, State.UNKNOWN);
@@ -62,21 +65,21 @@ public class GreenhouseTracker {
         if (lower.isEmpty()) return;
 
         if (lower.contains("successfully planted ")) {
-            setPlotState(numberAfter(lower, "in plot "), State.GROWING);
+            setPlotState(numberAfter(lower), State.GROWING);
             PotDurTracker.scheduleDebounced(PLANT_POTDUR_DELAY_TICKS);
             return;
         }
 
         if (lower.contains("your ") && lower.contains("is ready to be claimed")) {
-            setPlotState(numberAfter(lower, "in plot "), State.GROWN);
+            setPlotState(numberAfter(lower), State.GROWN);
         }
     }
 
-    private static int numberAfter(String text, String marker) {
-        int at = text.indexOf(marker);
+    private static int numberAfter(String text) {
+        int at = text.indexOf("in plot ");
         if (at < 0) return -1;
 
-        int start = at + marker.length();
+        int start = at + "in plot ".length();
         int end = start;
         while (end < text.length() && Character.isDigit(text.charAt(end))) end++;
         if (end == start) return -1;
@@ -93,6 +96,8 @@ public class GreenhouseTracker {
         if (plot == null) return;
 
         states.put(plot, state);
+        lastScheduledPercents.remove(plot);
+        stalled.remove(plot);
         switch (state) {
             case GROWN -> percents.put(plot, 100.0);
             case EMPTY -> percents.put(plot, 0.0);
@@ -100,9 +105,15 @@ public class GreenhouseTracker {
         }
     }
 
-    static void applyPercent(int number, double percent) {
+    static void applyPercent(int number, double percent, boolean scheduledReading) {
         Plot plot = Plot.fromNumber(number);
         if (plot == null) return;
+
+        if (scheduledReading) {
+            Double previous = lastScheduledPercents.get(plot);
+            stalled.put(plot, previous != null && previous == percent && percent < 100);
+            lastScheduledPercents.put(plot, percent);
+        }
 
         State state = percent <= 0 ? State.EMPTY
                 : percent >= 100 ? State.GROWN
@@ -121,14 +132,31 @@ public class GreenhouseTracker {
 
     public static String describe(Plot plot) {
         double percent = percents.getOrDefault(plot, -1.0);
+        String growingColor = isStalled(plot) ? "§c" : "§e";
         return switch (getState(plot)) {
             case EMPTY -> null;
             case GROWN -> "§a100%";
             case GROWING -> percent > 0
-                    ? "§e" + formatPercent(percent) + "%"
-                    : "§eGrowing";
+                    ? growingColor + formatPercent(percent) + "%"
+                    : growingColor + "Growing";
             case UNKNOWN -> "§cUnknown";
         };
+    }
+
+    public static String describeCompact(Plot plot) {
+        double percent = percents.getOrDefault(plot, -1.0);
+        return switch (getState(plot)) {
+            case EMPTY -> "§cE";
+            case GROWN -> "§aR";
+            case GROWING -> percent > 0
+                    ? (isStalled(plot) ? "§c" : "§e") + (int) Math.floor(Math.min(percent, 99.99)) + "%"
+                    : "§eGrowing";
+            case UNKNOWN -> "§c?";
+        };
+    }
+
+    private static boolean isStalled(Plot plot) {
+        return stalled.getOrDefault(plot, false);
     }
 
     private static String formatPercent(double percent) {
@@ -139,5 +167,7 @@ public class GreenhouseTracker {
     public static void reset() {
         for (Plot plot : Plot.values()) states.put(plot, State.UNKNOWN);
         percents.clear();
+        lastScheduledPercents.clear();
+        stalled.clear();
     }
 }

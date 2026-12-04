@@ -44,13 +44,18 @@ public class ScoreboardMixin {
 
             List<String> rawLines = mineshaftUtils$extractRawLines(scoreboard, objective);
             if (!rawLines.isEmpty()) {
-                CustomScoreboardManager.observe(rawLines);
+                boolean orders = CustomScoreboardManager.isOrdersBoard(rawLines);
+                if (!orders) {
+                    CustomScoreboardManager.observe(rawLines);
+                }
 
                 mineshaftUtils$active = ConfigManager.config.scoreboard.enabled
                         && CustomScoreboardManager.isMineshaftTycoonBoard(rawLines);
 
                 if (mineshaftUtils$active) {
-                    mineshaftUtils$cachedLines = CustomScoreboardManager.formatDisplayLines();
+                    mineshaftUtils$cachedLines = orders
+                            ? CustomScoreboardManager.formatOrdersLines(rawLines)
+                            : CustomScoreboardManager.formatDisplayLines();
                 }
             }
         }

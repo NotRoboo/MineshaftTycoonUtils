@@ -4,6 +4,7 @@ import com.google.gson.annotations.Expose;
 import com.roboo.mineshafttycoonutils.hud.HudScale;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDraggableList;
+import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption;
 
 import java.util.ArrayList;
@@ -21,6 +22,13 @@ public class ScoreboardCategory {
             desc = "Reorder/hide lines on the scoreboard")
     @ConfigEditorBoolean
     public boolean enabled = false;
+
+    @Expose
+    @ConfigOption(
+            name = "Title Style",
+            desc = "Color style of the Mineshaft Tycoon title line")
+    @ConfigEditorDropdown
+    public TitleStyle titleStyle = TitleStyle.RED;
 
     @Expose
     @ConfigOption(
@@ -65,6 +73,24 @@ public class ScoreboardCategory {
 
     @Expose
     public Map<Line, String> lastKnownLines = new EnumMap<>(Line.class);
+
+    public enum TitleStyle {
+        OG("OG"),
+        RED("Red"),
+        CHRISTMAS("Christmas");
+
+        private final String displayName;
+
+        TitleStyle(String displayName) {
+            this.displayName = displayName;
+        }
+
+        @Override
+        public String toString() {
+            return displayName;
+        }
+    }
+
     public enum Line {
         BY_ITV("By [ITV]", "By [ITV]", false),
         DATE("Date", "Date", false),

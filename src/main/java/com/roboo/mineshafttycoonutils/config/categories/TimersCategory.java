@@ -32,6 +32,15 @@ public class TimersCategory {
 
     @Expose
     @ConfigOption(
+            name = "Greenhouse Single Line",
+            desc = "Show every greenhouse plot on one line, like P1: 45% P2: §aR§7 P3: §cE§7 P4: 80%. " +
+                    "§aR§7 means ready and §cE§7 means empty")
+    @ConfigEditorBoolean
+    public boolean greenhouseSingleLine = false;
+
+
+    @Expose
+    @ConfigOption(
             name = "Hide Seconds Until Final Minute",
             desc = "Only show seconds once a timer drops under a minute, so timers with hours/minutes left aren't ticking down on screen")
     @ConfigEditorBoolean
@@ -70,12 +79,14 @@ public class TimersCategory {
         PLASMA_GEN_1("Plasma Gen 1"),
         PLASMA_GEN_2("Plasma Gen 2"),
         REFUEL("Refuel"),
-        IRONVINE("Ironvine"),
-        REDROOT("Redroot"),
-        AURORA_FRUIT("Aurora Fruit"),
-        SQUASH("Squash"),
-        DUSTGRAIN("Dustgrain"),
         SUNFLOWER("Sunflower"),
+        ANCIENT_SEED("Ancient Seed"),
+        MELON_SEED("Melon Seed"),
+        GRAPES("Grapes"),
+        SHULK_SPORE("Shulk Spore"),
+        TOMATO("Tomato"),
+        HOLOGOURD_SEED("Hologourd Seed"),
+        CASSAVA_ROOT("Cassava Root"),
         FISHING_BUFF("Fishing Buff"),
         GREENHOUSE("Greenhouse");
 
@@ -94,6 +105,11 @@ public class TimersCategory {
     public static void onConfigFix(JsonObject savedConfig) {
         addMissingOrderEntries(savedConfig,
                 List.of("COMPACTOR_1", "COMPACTOR_2", "PLASMA_GEN_1", "PLASMA_GEN_2", "REFUEL"));
+    }
+
+    public static void onSeedFix(JsonObject savedConfig) {
+        addMissingOrderEntries(savedConfig,
+                List.of("ANCIENT_SEED", "MELON_SEED", "GRAPES", "SHULK_SPORE", "TOMATO", "HOLOGOURD_SEED", "CASSAVA_ROOT"));
     }
 
     public static void onEventFix(JsonObject savedConfig) {

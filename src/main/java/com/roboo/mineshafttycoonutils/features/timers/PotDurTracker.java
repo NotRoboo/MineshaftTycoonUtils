@@ -25,9 +25,13 @@ public class PotDurTracker {
     private static final int BUFF_DELAY_TICKS = 50;
     private static final int IDLE_TICKS = 20;
     private static final int TIMEOUT_TICKS = 100;
+    private static final int HIDE_TICKS = 20;
     private static final long MIN_INTERVAL_MS = 10_000L;
     private static final long POLL_INTERVAL_MS = 180_000L;
     private static final long GROWING_POLL_INTERVAL_MS = 60_000L;
+    private static final Pattern PROTECTED_PATTERN = Pattern.compile(
+            "(?i)\\b(common|uncommon|rare|epic|legendary|divine|jackpot|quadrillion|quintillion)\\b"
+                    + "|1qn|20qn|1,000,000,000,000,000|20,000,000,000,000,000");
     private static final Pattern EVENT_PATTERN = Pattern.compile("(?i)^next\\s+(.+?)\\s+in\\s+(.+)$");
 
     private static final Set<BuffTracker.Buff> seenBuffs = EnumSet.noneOf(BuffTracker.Buff.class);
@@ -37,6 +41,7 @@ public class PotDurTracker {
     private static int queuedTicks = -1;
     private static int expectTicks = 0;
     private static int idleTicks = 0;
+    private static int hideTicks = 0;
     private static boolean inResponse = false;
     private static boolean hiding = false;
     private static boolean sawPaused = false;
@@ -76,7 +81,7 @@ public class PotDurTracker {
         }
         if (queuedTicks < 0) pollIfDue();
         if (expectTicks > 0) expectTicks--;
-        if (inResponse && --idleTicks <= 0) finish();
+        if (inResponse && (--idleTicks <= 0 || (hiding && --hideTicks <= 0))) finish();
     }
 
     private static void pollIfDue() {
@@ -109,6 +114,7 @@ public class PotDurTracker {
             hiding = expectTicks > 0;
             expectTicks = 0;
             idleTicks = IDLE_TICKS;
+            hideTicks = HIDE_TICKS;
             return !hiding;
         }
 
@@ -116,6 +122,8 @@ public class PotDurTracker {
             checkTriggers(s);
             return true;
         }
+
+        if (PROTECTED_PATTERN.matcher(s).find()) return true;
 
         boolean hide = hiding;
         parseLine(body);
@@ -157,7 +165,7 @@ public class PotDurTracker {
                 if (words.length < 2 || words[0].length() != 2 || words[0].charAt(0) != 'P' || !words[1].endsWith("%")) continue;
                 try {
                     double percent = Double.parseDouble(words[1].replace("%", "").replace(",", ""));
-                    GreenhouseTracker.applyPercent(Character.digit(words[0].charAt(1), 10), percent);
+                    GreenhouseTracker.applyPercent(Character.digit(words[0].charAt(1), 10), percent, hiding);
                 } catch (NumberFormatException ignored) {}
             }
             return;
@@ -243,7 +251,8 @@ public class PotDurTracker {
     private static void checkTriggers(String s) {
         String lower = s.toLowerCase(Locale.ROOT);
         if (lower.contains("your parrot pet's potion echo triggered") // use pots
-                || lower.contains("* [npc] martian: 1 hour of") // use seed
+                || lower.contains("* [npc] martian: 1 hour of")
+                || (lower.contains("[npc] farmer:") && lower.contains("started!"))
                 || lower.contains("* you ate") // fih food
                 || lower.contains("it will return in") // sent petad
                 || lower.contains("[compactor]: you began compacting")) {
