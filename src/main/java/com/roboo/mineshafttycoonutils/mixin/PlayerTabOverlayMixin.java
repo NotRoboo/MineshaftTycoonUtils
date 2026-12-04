@@ -2,6 +2,7 @@ package com.roboo.mineshafttycoonutils.mixin;
 
 import com.roboo.mineshafttycoonutils.config.ConfigManager;
 import com.roboo.mineshafttycoonutils.config.categories.GlyphCategory;
+import com.roboo.mineshafttycoonutils.features.misc.HousingVerifier;
 import com.roboo.mineshafttycoonutils.features.tablist.TabListEntryParser;
 import com.roboo.mineshafttycoonutils.utils.OnlinePlayers;
 import com.roboo.mineshafttycoonutils.utils.RankTierData;
@@ -62,7 +63,7 @@ public class PlayerTabOverlayMixin {
 
     @Inject(method = "getPlayerInfos", at = @At("RETURN"), cancellable = true)
     private void mineshaftUtils$forceSort(CallbackInfoReturnable<List<PlayerInfo>> cir) {
-        if (!ConfigManager.config.misc.forceTabListSort) return;
+        if (!HousingVerifier.isVerified()) return;
 
         List<PlayerInfo> source = OnlinePlayers.all();
         if (source.isEmpty()) return;

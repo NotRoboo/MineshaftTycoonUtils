@@ -41,13 +41,6 @@ public class MiscCategory {
 
     @Expose
     @ConfigOption(
-            name = "Force Tab List Sort",
-            desc = "Reorders the tab list when its broken.")
-    @ConfigEditorBoolean
-    public boolean forceTabListSort = false;
-
-    @Expose
-    @ConfigOption(
             name = "Copy Chat Messages",
             desc = "Copy a chat message to your clipboard while the chat is open. " +
                     "Formatting codes are removed and emotes are copied as their :shortcode:")
@@ -109,5 +102,9 @@ public class MiscCategory {
 
         ConfigJsonUtils.moveSetting(savedConfig, "misc.toggleAttackKeybind", "misc.keybinds.toggleAttackKeybind");
         ConfigJsonUtils.moveSetting(savedConfig, "misc.toggleUseKeybind", "misc.keybinds.toggleUseKeybind");
+    }
+
+    public static void onForceTabSortRemoved(JsonObject savedConfig) {
+        ConfigJsonUtils.deleteSetting(savedConfig, "misc.forceTabListSort");
     }
 }

@@ -23,9 +23,8 @@ public class PotDurTracker {
 
     private static final int JOIN_DELAY_TICKS = 40;
     private static final int BUFF_DELAY_TICKS = 50;
-    private static final int IDLE_TICKS = 20;
     private static final int TIMEOUT_TICKS = 100;
-    private static final int HIDE_TICKS = 20;
+    private static final long RESPONSE_WINDOW_MS = 500L;
     private static final long MIN_INTERVAL_MS = 10_000L;
     private static final long POLL_INTERVAL_MS = 180_000L;
     private static final long GROWING_POLL_INTERVAL_MS = 60_000L;
@@ -40,8 +39,7 @@ public class PotDurTracker {
     private static long lastSentAt = 0L;
     private static int queuedTicks = -1;
     private static int expectTicks = 0;
-    private static int idleTicks = 0;
-    private static int hideTicks = 0;
+    private static long responseEndsAt = 0L;
     private static boolean inResponse = false;
     private static boolean hiding = false;
     private static boolean sawPaused = false;
@@ -81,7 +79,11 @@ public class PotDurTracker {
         }
         if (queuedTicks < 0) pollIfDue();
         if (expectTicks > 0) expectTicks--;
-        if (inResponse && (--idleTicks <= 0 || (hiding && --hideTicks <= 0))) finish();
+        if (inResponse && responseExpired()) finish();
+    }
+
+    private static boolean responseExpired() {
+        return System.currentTimeMillis() >= responseEndsAt;
     }
 
     private static void pollIfDue() {
@@ -99,6 +101,7 @@ public class PotDurTracker {
 
     private static boolean handle(String msg) {
         if (msg == null) return true;
+        if (inResponse && responseExpired()) finish();
 
         String s = ChatFormatting.stripFormatting(msg).trim();
         if (s.isEmpty() || s.charAt(0) != '*') {
@@ -113,8 +116,7 @@ public class PotDurTracker {
             inResponse = true;
             hiding = expectTicks > 0;
             expectTicks = 0;
-            idleTicks = IDLE_TICKS;
-            hideTicks = HIDE_TICKS;
+            responseEndsAt = System.currentTimeMillis() + RESPONSE_WINDOW_MS;
             return !hiding;
         }
 
@@ -127,7 +129,6 @@ public class PotDurTracker {
 
         boolean hide = hiding;
         parseLine(body);
-        idleTicks = IDLE_TICKS;
 
         return !hide;
     }
@@ -251,8 +252,7 @@ public class PotDurTracker {
     private static void checkTriggers(String s) {
         String lower = s.toLowerCase(Locale.ROOT);
         if (lower.contains("your parrot pet's potion echo triggered") // use pots
-                || lower.contains("* [npc] martian: 1 hour of")
-                || (lower.contains("[npc] farmer:") && lower.contains("started!"))
+                || lower.contains("[npc] farmer") // new gh npc rip martian
                 || lower.contains("* you ate") // fih food
                 || lower.contains("it will return in") // sent petad
                 || lower.contains("[compactor]: you began compacting")) {
@@ -271,6 +271,7 @@ public class PotDurTracker {
         queuedTicks = -1;
         expectTicks = 0;
         lastSentAt = 0L;
+        responseEndsAt = 0L;
         inResponse = false;
         hiding = false;
         sawPaused = false;

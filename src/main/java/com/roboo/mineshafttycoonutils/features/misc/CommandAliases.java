@@ -40,13 +40,6 @@ public class CommandAliases {
                         return 1;
                     })
             );
-
-            dispatcher.register(ClientCommandManager.literal("po")
-                    .executes(ctx -> {
-                        send("potsoff");
-                        return 1;
-                    })
-            );
         });
     }
 

@@ -13,6 +13,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
@@ -33,6 +34,7 @@ public class CustomScoreboardManager {
     private static final String TITLE_OG = "§6§lMINESHAFT §d§lTYCOON";
     private static final String TITLE_WORDS = "MINESHAFT TYCOON";
     private static final char[] CHRISTMAS_GRADIENT = {'4', 'c', 'f', 'a', '2'};
+    private static final int[] CHRISTMAS_GRADIENT_COLORS = {0xD42426, 0xFFFFFF, 0x1E9E4A};
 
     private static final String FORGE_CONTAINER_TITLE = "Galactic Forge";
     private static final String MAGMA_UPGRADE_ITEM = "Upgrade Magma Storage";
@@ -236,6 +238,39 @@ public class CustomScoreboardManager {
             case CHRISTMAS -> christmasTitle();
             default -> TITLE_RED;
         };
+    }
+
+    public static Component gradientTitle() {
+        MutableComponent result = Component.empty();
+        int letters = (int) TITLE_WORDS.chars().filter(c -> c != ' ').count();
+        int letterIndex = 0;
+
+        for (char c : TITLE_WORDS.toCharArray()) {
+            if (c == ' ') {
+                result.append(Component.literal(" "));
+                continue;
+            }
+
+            float progress = letterIndex++ / (float) Math.max(1, letters - 1);
+            result.append(Component.literal(String.valueOf(c)).setStyle(
+                    Style.EMPTY.withColor(TextColor.fromRgb(gradientColorAt(progress))).withBold(true)));
+        }
+
+        return result;
+    }
+
+    private static int gradientColorAt(float progress) {
+        float scaled = progress * (CHRISTMAS_GRADIENT_COLORS.length - 1);
+        int segment = Math.min((int) scaled, CHRISTMAS_GRADIENT_COLORS.length - 2);
+        float local = scaled - segment;
+
+        int from = CHRISTMAS_GRADIENT_COLORS[segment];
+        int to = CHRISTMAS_GRADIENT_COLORS[segment + 1];
+
+        int r = (int) (((from >> 16) & 0xFF) * (1 - local) + ((to >> 16) & 0xFF) * local);
+        int g = (int) (((from >> 8) & 0xFF) * (1 - local) + ((to >> 8) & 0xFF) * local);
+        int b = (int) ((from & 0xFF) * (1 - local) + (to & 0xFF) * local);
+        return (r << 16) | (g << 8) | b;
     }
 
     private static String christmasTitle() {

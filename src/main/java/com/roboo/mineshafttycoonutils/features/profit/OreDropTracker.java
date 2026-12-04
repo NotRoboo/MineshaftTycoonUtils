@@ -51,6 +51,8 @@ public class OreDropTracker {
         if (msg == null) return;
         String stripped = msg.replaceAll("§.", "").trim();
         if (stripped.isEmpty()) return;
+        if (stripped.charAt(0) != '*') return;
+
         String lower = stripped.toLowerCase(Locale.ROOT);
 
         if (RAVEN_PET_DIG_PATTERN.matcher(stripped).matches()) {

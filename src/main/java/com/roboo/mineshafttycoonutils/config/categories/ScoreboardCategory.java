@@ -1,5 +1,6 @@
 package com.roboo.mineshafttycoonutils.config.categories;
 
+import com.google.gson.JsonObject;
 import com.google.gson.annotations.Expose;
 import com.roboo.mineshafttycoonutils.hud.HudScale;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean;
@@ -7,6 +8,8 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDraggableLi
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption;
 
+import java.time.LocalDate;
+import java.time.Month;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -28,7 +31,7 @@ public class ScoreboardCategory {
             name = "Title Style",
             desc = "Color style of the Mineshaft Tycoon title line")
     @ConfigEditorDropdown
-    public TitleStyle titleStyle = TitleStyle.RED;
+    public TitleStyle titleStyle = defaultTitleStyle();
 
     @Expose
     @ConfigOption(
@@ -136,6 +139,24 @@ public class ScoreboardCategory {
         @Override
         public String toString() {
             return displayName;
+        }
+    }
+
+    private static TitleStyle defaultTitleStyle() {
+        return LocalDate.now().getMonth() == Month.DECEMBER ? TitleStyle.CHRISTMAS : TitleStyle.RED;
+    }
+
+    public static void onChristmasFix(JsonObject savedConfig) {
+        if (LocalDate.now().getMonth() != Month.DECEMBER) return;
+        if (!savedConfig.has("scoreboard") || !savedConfig.get("scoreboard").isJsonObject()) return;
+
+        JsonObject scoreboard = savedConfig.getAsJsonObject("scoreboard");
+        String current = scoreboard.has("titleStyle") && scoreboard.get("titleStyle").isJsonPrimitive()
+                ? scoreboard.get("titleStyle").getAsString()
+                : null;
+
+        if (current == null || "RED".equals(current)) {
+            scoreboard.addProperty("titleStyle", "CHRISTMAS");
         }
     }
 }

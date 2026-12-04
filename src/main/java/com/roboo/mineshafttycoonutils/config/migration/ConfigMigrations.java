@@ -3,12 +3,15 @@ package com.roboo.mineshafttycoonutils.config.migration;
 import com.roboo.mineshafttycoonutils.config.categories.ItemLoreCategory;
 import com.roboo.mineshafttycoonutils.config.categories.MiscCategory;
 import com.roboo.mineshafttycoonutils.config.categories.PlayerMessagesCategory;
+import com.roboo.mineshafttycoonutils.config.categories.ScoreboardCategory;
 import com.roboo.mineshafttycoonutils.config.categories.TimersCategory;
 import com.roboo.mineshafttycoonutils.features.misc.NightVisionBlocker;
 import com.google.gson.JsonObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Consumer;
@@ -17,9 +20,9 @@ public class ConfigMigrations {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("MineshaftTycoonUtils");
 
-    public static final int CURRENT_VERSION = 10;
+    public static final int CURRENT_VERSION = 12;
 
-    private static final Map<Integer, Consumer<JsonObject>> UPGRADE_STEPS = new TreeMap<>();
+    private static final Map<Integer, List<Consumer<JsonObject>>> UPGRADE_STEPS = new TreeMap<>();
 
     static {
         registerUpgradeStep(2, NightVisionBlocker::onConfigFix);
@@ -30,7 +33,9 @@ public class ConfigMigrations {
         registerUpgradeStep(7, MiscCategory::onConfigFix);
         registerUpgradeStep(8, TimersCategory::onPotionMergeFix);
         registerUpgradeStep(9, TimersCategory::onEventFix);
-        registerUpgradeStep(10, TimersCategory::onSeedFix);
+        registerUpgradeStep(12, TimersCategory::onSeedFix);
+        registerUpgradeStep(12, MiscCategory::onForceTabSortRemoved);
+        registerUpgradeStep(12, ScoreboardCategory::onChristmasFix);
     }
 
     private static void renameZoneSettings(JsonObject savedConfig) {
@@ -41,17 +46,19 @@ public class ConfigMigrations {
     private ConfigMigrations() {}
 
     private static void registerUpgradeStep(int targetVersion, Consumer<JsonObject> upgrade) {
-        UPGRADE_STEPS.put(targetVersion, upgrade);
+        UPGRADE_STEPS.computeIfAbsent(targetVersion, k -> new ArrayList<>()).add(upgrade);
     }
 
     public static void upgradeSavedConfig(JsonObject savedConfig, int savedVersion) {
-        for (Map.Entry<Integer, Consumer<JsonObject>> step : UPGRADE_STEPS.entrySet()) {
+        for (Map.Entry<Integer, List<Consumer<JsonObject>>> step : UPGRADE_STEPS.entrySet()) {
             if (step.getKey() <= savedVersion) continue;
 
-            try {
-                step.getValue().accept(savedConfig);
-            } catch (Exception e) {
-                LOGGER.warn("Failed to upgrade config to version {}", step.getKey(), e);
+            for (Consumer<JsonObject> upgrade : step.getValue()) {
+                try {
+                    upgrade.accept(savedConfig);
+                } catch (Exception e) {
+                    LOGGER.warn("Failed to upgrade config to version {}", step.getKey(), e);
+                }
             }
         }
     }

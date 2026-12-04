@@ -1,5 +1,6 @@
 package com.roboo.mineshafttycoonutils.features.timers;
 
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.LiteralMessage;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -86,23 +87,28 @@ public class PotionToggleHelper {
     }
 
     public static void init() {
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-                dispatcher.register(ClientCommandManager.literal("potsoff")
-                        .executes(ctx -> {
-                            runPotsOff(null);
-                            return 1;
-                        })
-                        .then(ClientCommandManager.argument("type", StringArgumentType.greedyString())
-                                .suggests(SUGGESTIONS)
-                                .executes(ctx -> {
-                                    runPotsOff(StringArgumentType.getString(ctx, "type"));
-                                    return 1;
-                                })
-                        )
-                )
-        );
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
+            registerCommand(dispatcher, "potsoff");
+            registerCommand(dispatcher, "po");
+        });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
+    }
+
+    private static void registerCommand(CommandDispatcher<FabricClientCommandSource> dispatcher, String name) {
+        dispatcher.register(ClientCommandManager.literal(name)
+                .executes(ctx -> {
+                    runPotsOff(null);
+                    return 1;
+                })
+                .then(ClientCommandManager.argument("type", StringArgumentType.greedyString())
+                        .suggests(SUGGESTIONS)
+                        .executes(ctx -> {
+                            runPotsOff(StringArgumentType.getString(ctx, "type"));
+                            return 1;
+                        })
+                )
+        );
     }
 
     private static BuffTracker.Buff findBuff(String key) {

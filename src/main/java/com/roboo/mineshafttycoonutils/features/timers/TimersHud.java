@@ -170,12 +170,12 @@ public class TimersHud {
         return switch (entry) {
             case POTION -> renderPotion(cfg);
             case SUNFLOWER -> renderBuff("Sunflower: ", BuffTracker.Buff.SUNFLOWER, cfg);
-            case ANCIENT_SEED -> renderBuff("Ancient Seed: ", BuffTracker.Buff.ANCIENT_SEED, cfg);
-            case MELON_SEED -> renderBuff("Melon Seed: ", BuffTracker.Buff.MELON_SEED, cfg);
+            case ANCIENT_SEED -> renderBuff("Ancient: ", BuffTracker.Buff.ANCIENT_SEED, cfg);
+            case MELON_SEED -> renderBuff("Melon: ", BuffTracker.Buff.MELON_SEED, cfg);
             case GRAPES -> renderBuff("Grapes: ", BuffTracker.Buff.GRAPES, cfg);
             case SHULK_SPORE -> renderBuff("Shulk Spore: ", BuffTracker.Buff.SHULK_SPORE, cfg);
             case TOMATO -> renderBuff("Tomato: ", BuffTracker.Buff.TOMATO, cfg);
-            case HOLOGOURD_SEED -> renderBuff("Hologourd Seed: ", BuffTracker.Buff.HOLOGOURD_SEED, cfg);
+            case HOLOGOURD_SEED -> renderBuff("Hologourd: ", BuffTracker.Buff.HOLOGOURD_SEED, cfg);
             case CASSAVA_ROOT -> renderBuff("Cassava Root: ", BuffTracker.Buff.CASSAVA_ROOT, cfg);
             case FISHING_BUFF -> renderBuff("Fishing Buff: ", BuffTracker.Buff.FISHING_BUFF, cfg);
             case PETAD -> renderPetad(cfg);

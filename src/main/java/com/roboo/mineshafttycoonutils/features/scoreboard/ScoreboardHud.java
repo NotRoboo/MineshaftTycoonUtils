@@ -99,6 +99,8 @@ public class ScoreboardHud {
         graphics.pose().translate(left, top);
         graphics.pose().scale(scale, scale);
 
+        boolean gradientTitle = cfg.titleStyle == ScoreboardCategory.TitleStyle.CHRISTMAS;
+
         int y = 0;
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i);
@@ -106,7 +108,11 @@ public class ScoreboardHud {
                 int x = i == 0
                         ? (unscaledWidth - mc.font.width(line)) / 2
                         : 3;
-                graphics.drawString(mc.font, line, x, y, 0xFFFFFFFF, true);
+                if (i == 0 && gradientTitle) {
+                    graphics.drawString(mc.font, CustomScoreboardManager.gradientTitle(), x, y, 0xFFFFFFFF, true);
+                } else {
+                    graphics.drawString(mc.font, line, x, y, 0xFFFFFFFF, true);
+                }
             }
             y += LINE_HEIGHT;
         }

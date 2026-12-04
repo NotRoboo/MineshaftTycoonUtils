@@ -56,14 +56,19 @@ public abstract class CommandSuggestionsMixin {
     @Unique
     private static final String POTSOFF_PREFIX = "/potsoff ";
     @Unique
+    private static final String PO_PREFIX = "/po ";
+    @Unique
     private static final char EMOJI_TRIGGER = ':';
 
     @Shadow @Final EditBox input;
     @Shadow private CompletableFuture<Suggestions> pendingSuggestions;
+    @Shadow boolean keepSuggestions;
     @Shadow public abstract void showSuggestions(boolean narrateFirst);
 
     @Inject(method = "updateCommandInfo", at = @At("TAIL"))
     private void mstu$overrideSuggestions(CallbackInfo ci) {
+        if (this.keepSuggestions) return;
+
         String text = this.input.getValue();
         String lower = text.toLowerCase(Locale.ROOT);
         int cursor = this.input.getCursorPosition();
@@ -97,8 +102,9 @@ public abstract class CommandSuggestionsMixin {
             prefix = lower.startsWith(PETS_PREFIX) ? PETS_PREFIX : PET_PREFIX;
             if (cursor < prefix.length()) return;
             matches = PetsHelper.matchingArgs(text.substring(prefix.length(), cursor).toLowerCase(Locale.ROOT));
-        } else if (ConfigManager.config.general.potsoffCommand && lower.startsWith(POTSOFF_PREFIX)) {
-            prefix = POTSOFF_PREFIX;
+        } else if (ConfigManager.config.general.potsoffCommand
+                && (lower.startsWith(POTSOFF_PREFIX) || lower.startsWith(PO_PREFIX))) {
+            prefix = lower.startsWith(POTSOFF_PREFIX) ? POTSOFF_PREFIX : PO_PREFIX;
             if (cursor < prefix.length()) return;
             matches = PotionToggleHelper.matchingArgs(text.substring(prefix.length(), cursor).toLowerCase(Locale.ROOT));
         } else if (ConfigManager.config.emoji.suggestionsEnabled) {
